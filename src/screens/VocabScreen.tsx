@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react'
 import type { SrsCard } from '../db/db'
 import { db } from '../db/db'
 import SpeakerButton from '../components/SpeakerButton'
+import StrokeOrderView from '../components/StrokeOrderView'
+import { XIcon } from '../components/Icons'
 
 export default function VocabScreen() {
   const [words, setWords] = useState<SrsCard[]>([])
   const [query, setQuery] = useState('')
+  const [selected, setSelected] = useState<SrsCard | null>(null)
 
   useEffect(() => {
     // Use toArray() (no index required) and sort in JS to avoid Dexie
@@ -24,6 +27,8 @@ export default function VocabScreen() {
       w.meaning.toLowerCase().includes(q)
     )
   })
+
+  const selectedChars = selected ? Array.from(selected.hanzi) : []
 
   return (
     <div className="pt-safe px-4 pb-8">
@@ -57,19 +62,70 @@ export default function VocabScreen() {
               key={w.id}
               className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm dark:bg-slate-800"
             >
-              <div className="hanzi text-2xl font-extrabold text-slate-800 dark:text-slate-100">
-                {w.hanzi}
-              </div>
-              <div className="flex-1">
-                <div className="font-semibold text-slate-700 dark:text-slate-200">
-                  {w.pinyin}
-                </div>
-                <div className="text-sm text-slate-400">{w.meaning}</div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(w)}
+                className="flex flex-1 items-center gap-3 text-left"
+              >
+                <span className="hanzi text-2xl font-extrabold text-slate-800 dark:text-slate-100">
+                  {w.hanzi}
+                </span>
+                <span className="flex-1">
+                  <span className="block font-semibold text-slate-700 dark:text-slate-200">
+                    {w.pinyin}
+                  </span>
+                  <span className="block text-sm text-slate-400">{w.meaning}</span>
+                </span>
+              </button>
               <SpeakerButton text={w.hanzi} size="sm" />
             </li>
           ))}
         </ul>
+      )}
+
+      {/* Word detail modal */}
+      {selected && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-6 dark:bg-slate-800">
+            <div className="flex items-start justify-between">
+              <h2 className="hanzi text-6xl font-extrabold leading-tight text-slate-800 dark:text-slate-100">
+                {selected.hanzi}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="text-slate-400 active:text-slate-600"
+                aria-label="Close"
+              >
+                <XIcon className="h-6 w-6" />
+              </button>
+            </div>
+
+            <div className="mt-2 flex items-center gap-3">
+              <span className="text-2xl font-semibold text-slate-500 dark:text-slate-300">
+                {selected.pinyin}
+              </span>
+              <SpeakerButton text={selected.hanzi} size="sm" />
+            </div>
+            <p className="mt-1 text-lg font-semibold text-slate-700 dark:text-slate-200">
+              {selected.meaning}
+            </p>
+
+            <h3 className="mt-6 mb-3 text-sm font-bold uppercase tracking-widest text-slate-400">
+              How to write
+            </h3>
+            <div className="flex flex-wrap justify-center gap-5">
+              {selectedChars.map((char, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <span className="hanzi text-2xl font-bold text-slate-500 dark:text-slate-300">
+                    {char}
+                  </span>
+                  <StrokeOrderView char={char} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

@@ -19,6 +19,7 @@ import ming from '../content/strokes/ming.json'
 import tian from '../content/strokes/tian.json'
 import guo from '../content/strokes/guo.json'
 import gen from '../content/strokes/gen.json'
+import allMedians from '../content/strokes/all.json'
 
 type StrokeData = { strokes: string[]; medians: number[][][] }
 
@@ -84,4 +85,12 @@ export function getStrokeData(char: string): CharacterStrokes | null {
     medians: normalizeMedians(d.medians, t),
     transform: `translate(${t.tx.toFixed(1)} ${t.ty.toFixed(1)}) scale(${t.s.toFixed(4)})`,
   }
+}
+
+/** Normalized stroke medians for any character (used for read-only stroke-order views). */
+export function getStrokeMedians(char: string): number[][][] {
+  const medians = (allMedians as Record<string, number[][][]>)[char]
+  if (!medians || medians.length === 0) return []
+  const t = computeTransform(medians)
+  return normalizeMedians(medians, t)
 }
