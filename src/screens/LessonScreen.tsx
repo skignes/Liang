@@ -36,12 +36,14 @@ export default function LessonScreen() {
   const { addXp, markLessonComplete, streak } = useStore()
 
   const [introIdx, setIntroIdx] = useState(0)
-  const [index, setIndex] = useState(0)
+  const [queue, setQueue] = useState<Exercise[]>(flat ? flat.lesson.exercises : [])
   const [answer, setAnswer] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<Feedback>('idle')
   const [mistakes, setMistakes] = useState(0)
   const [finished, setFinished] = useState(false)
   const [xpEarned, setXpEarned] = useState(0)
+  const [doneCount, setDoneCount] = useState(0)
+  const [failedIds, setFailedIds] = useState<Set<string>>(new Set())
   const [praise, setPraise] = useState('Nice!')
 
   if (!flat) {
@@ -57,11 +59,12 @@ export default function LessonScreen() {
   const total = lesson.exercises.length
   const introCount = lesson.vocabulary.length
   const inIntro = introIdx < introCount
-  const exercise = lesson.exercises[index]
+  const exercise = queue[0]
   const isSelf = SELF_TYPES.includes(exercise.type)
+  const isRetry = failedIds.has(exercise.id) && feedback === 'idle'
 
   const totalSteps = introCount + total
-  const step = inIntro ? introIdx : introCount + index
+  const step = inIntro ? introIdx : introCount + doneCount
   const progress = finished ? 100 : (step / totalSteps) * 100
 
   function markResult(correct: boolean) {
@@ -72,10 +75,12 @@ export default function LessonScreen() {
       playCorrect()
       addXp(XP_PER_ANSWER)
       setXpEarned((x) => x + XP_PER_ANSWER)
+      setDoneCount((d) => d + 1)
     } else {
       setFeedback('wrong')
       playWrong()
       setMistakes((m) => m + 1)
+      setFailedIds((prev) => new Set(prev).add(exercise.id))
     }
   }
 
@@ -84,11 +89,19 @@ export default function LessonScreen() {
     markResult(answer === exercise.answer)
   }
 
-  function nextExercise() {
-    if (index + 1 >= total) {
-      finish()
+  function next() {
+    if (feedback === 'correct') {
+      const rest = queue.slice(1)
+      if (rest.length === 0) {
+        finish()
+      } else {
+        setQueue(rest)
+        setAnswer(null)
+        setFeedback('idle')
+      }
     } else {
-      setIndex(index + 1)
+      // Wrong answer → put it back at the end to retry later.
+      setQueue([...queue.slice(1), exercise])
       setAnswer(null)
       setFeedback('idle')
     }
@@ -179,8 +192,13 @@ export default function LessonScreen() {
             className="animate-rise flex flex-1 flex-col justify-center"
           >
             <Mascot mood={feedback} />
-            <div className="mb-4 mt-3 text-center text-xs font-bold uppercase tracking-widest text-slate-400">
-              {unit.title}
+            <div className="mb-4 mt-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
+              <span>{unit.title}</span>
+              {isRetry && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
+                  Review
+                </span>
+              )}
             </div>
             {exercise.type === 'tone' ? (
               <ToneExercise
@@ -219,7 +237,7 @@ export default function LessonScreen() {
                   </span>
                   <span className="text-2xl font-extrabold">{praise}</span>
                 </div>
-                <Button color="duo" fullWidth onClick={nextExercise}>
+                <Button color="duo" fullWidth onClick={next}>
                   Continue
                 </Button>
               </div>
@@ -234,7 +252,7 @@ export default function LessonScreen() {
                     {answerDisplay(exercise)}
                   </div>
                 </div>
-                <Button color="duo" fullWidth onClick={nextExercise}>
+                <Button color="duo" fullWidth onClick={next}>
                   Continue
                 </Button>
               </div>
