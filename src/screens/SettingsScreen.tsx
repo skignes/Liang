@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../store/useStore'
 import { db } from '../db/db'
 import { Button } from '../components/Button'
-import { MoonIcon, SpeakerIcon } from '../components/Icons'
+import { MoonIcon, SpeakerIcon, TrashIcon } from '../components/Icons'
 import type { ReactNode } from 'react'
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: () => void }) {
@@ -77,34 +77,40 @@ export default function SettingsScreen() {
         </SettingRow>
       </div>
 
-      {/* Reset */}
-      {confirming ? (
-        <div className="mt-6 rounded-2xl bg-rose-50 p-4 dark:bg-rose-900/30">
-          <p className="font-bold text-rose-600 dark:text-rose-300">
-            Delete all progress and vocabulary?
-          </p>
-          <div className="mt-3 flex gap-2">
-            <Button color="red" onClick={reset} className="flex-1 py-2.5 text-sm">
-              Yes, reset
-            </Button>
-            <Button
-              color="slate"
-              onClick={() => setConfirming(false)}
-              className="flex-1 py-2.5 text-sm"
-            >
-              Cancel
-            </Button>
+      {/* Data */}
+      <h2 className="mt-8 mb-2 text-sm font-bold uppercase tracking-widest text-slate-400">
+        Data
+      </h2>
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white p-4 font-bold text-rose-500 shadow-sm transition active:scale-[0.98] dark:bg-slate-800 dark:text-rose-400"
+      >
+        <TrashIcon className="h-5 w-5" />
+        Reset all progress
+      </button>
+
+      {confirming && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-8">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center dark:bg-slate-800">
+            <div className="text-5xl">🗑️</div>
+            <h2 className="mt-3 text-xl font-extrabold text-slate-800 dark:text-slate-100">
+              Reset all progress?
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              This permanently deletes your lessons, vocabulary and checkpoints.
+              It can't be undone.
+            </p>
+            <div className="mt-5 flex flex-col gap-3">
+              <Button color="red" fullWidth onClick={reset}>
+                Delete everything
+              </Button>
+              <Button color="slate" fullWidth onClick={() => setConfirming(false)}>
+                Cancel
+              </Button>
+            </div>
           </div>
         </div>
-      ) : (
-        <Button
-          color="slate"
-          fullWidth
-          className="mt-6"
-          onClick={() => setConfirming(true)}
-        >
-          Reset progress
-        </Button>
       )}
 
       <div className="mt-8 text-center text-xs leading-relaxed text-slate-400">
