@@ -42,7 +42,7 @@ jobs:
         run: npm run build
         env:
           # GitHub Pages serves from https://skignes.github.io/Liang/
-          DEPLOY_BASE: /Liang/
+          DEPLOY_BASE: /
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
