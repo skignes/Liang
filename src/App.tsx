@@ -5,9 +5,9 @@ import BottomNav from './components/BottomNav'
 import LearnScreen from './screens/LearnScreen'
 import LessonScreen from './screens/LessonScreen'
 import CheckpointScreen from './screens/CheckpointScreen'
+import SettingsScreen from './screens/SettingsScreen'
 import ReviewScreen from './screens/ReviewScreen'
 import VocabScreen from './screens/VocabScreen'
-import ProfileScreen from './screens/ProfileScreen'
 
 function Shell() {
   const location = useLocation()
@@ -23,7 +23,7 @@ function Shell() {
           <Route path="/checkpoint/:unitId" element={<CheckpointScreen />} />
           <Route path="/review" element={<ReviewScreen />} />
           <Route path="/vocab" element={<VocabScreen />} />
-          <Route path="/profile" element={<ProfileScreen />} />
+          <Route path="/settings" element={<SettingsScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

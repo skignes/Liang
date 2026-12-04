@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom'
-import { BookIcon, PathIcon, ReviewIcon, UserIcon } from './Icons'
+import { BookIcon, PathIcon, ReviewIcon, SettingsIcon } from './Icons'
 
 const tabs = [
   { to: '/', label: 'Learn', icon: PathIcon },
   { to: '/review', label: 'Review', icon: ReviewIcon },
   { to: '/vocab', label: 'Vocab', icon: BookIcon },
-  { to: '/profile', label: 'Profile', icon: UserIcon },
+  { to: '/settings', label: 'Settings', icon: SettingsIcon },
 ]
 
 export default function BottomNav() {
