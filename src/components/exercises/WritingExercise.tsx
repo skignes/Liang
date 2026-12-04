@@ -6,13 +6,37 @@ import { Button } from '../Button'
 import SpeakerButton from '../SpeakerButton'
 
 const SIZE = 1024
-const TOL = 260
+const TOL = 240
+const MID_TOL = 300
 
 function dist(a: number[], b: number[]): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1])
 }
 
-/** Lenient check: the stroke just needs to start and end near the correct stroke. */
+function distToSegment(p: number[], a: number[], b: number[]): number {
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const len2 = dx * dx + dy * dy
+  if (len2 === 0) return Math.hypot(p[0] - a[0], p[1] - a[1])
+  let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2
+  t = Math.max(0, Math.min(1, t))
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+}
+
+function distToPolyline(p: number[], poly: number[][]): number {
+  let min = Infinity
+  for (let i = 0; i < poly.length - 1; i++) {
+    min = Math.min(min, distToSegment(p, poly[i], poly[i + 1]))
+  }
+  return min
+}
+
+function samplePolyline(poly: number[][], t: number): number[] {
+  const idx = Math.min(poly.length - 1, Math.floor(t * (poly.length - 1)))
+  return poly[idx]
+}
+
+/** Check endpoints plus a few intermediate points (lenient). */
 function matches(user: number[][], median: number[][]): boolean {
   if (user.length < 2 || median.length < 2) return false
   const us = user[0]
@@ -21,7 +45,12 @@ function matches(user: number[][], median: number[][]): boolean {
   const me = median[median.length - 1]
   const forward = dist(us, ms) < TOL && dist(ue, me) < TOL
   const backward = dist(us, me) < TOL && dist(ue, ms) < TOL
-  return forward || backward
+  if (!forward && !backward) return false
+  for (const t of [0.25, 0.5, 0.75]) {
+    const p = samplePolyline(user, t)
+    if (distToPolyline(p, median) > MID_TOL) return false
+  }
+  return true
 }
 
 interface Props {
