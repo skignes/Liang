@@ -37,7 +37,7 @@ export default function McqExercise({ exercise, value, onSelect, feedback }: Pro
       <SpeakerButton text={exercise.audio ?? exercise.answer} />
     )
   } else if (isFillBlank) {
-    const display = (exercise.sentence ?? '').replace(exercise.blank ?? '', '＿＿')
+    const display = (exercise.sentence ?? '').replace(exercise.blank ?? '', '＿')
     promptNode = (
       <div className="hanzi text-5xl font-extrabold tracking-widest text-slate-800 dark:text-slate-100">
         {display}
