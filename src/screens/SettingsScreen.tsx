@@ -52,7 +52,6 @@ export default function SettingsScreen() {
     void db.progress.clear()
     void db.srs.clear()
     void db.checkpoints.clear()
-    s.resetProgress()
     setConfirming(false)
   }
 

@@ -3,8 +3,6 @@ import Dexie, { type Table } from 'dexie'
 export interface ProgressRecord {
   lessonId: string
   completed: boolean
-  stars: number
-  xp: number
   lastCompletedAt: number
 }
 

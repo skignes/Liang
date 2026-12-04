@@ -3,8 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { course } from '../content/course'
 import { flattenCourse, type FlatLesson } from '../lib/course'
 import { db } from '../db/db'
-import { useStore, levelForXp } from '../store/useStore'
-import { FlameBadge, LevelBadge } from '../components/StatBadge'
 import { CheckIcon, LockIcon, StarIcon, TrophyIcon } from '../components/Icons'
 
 const STEP_PX = 100
@@ -142,7 +140,6 @@ function CheckpointNode({
 
 export default function LearnScreen() {
   const navigate = useNavigate()
-  const { streak, xp } = useStore()
   const [completed, setCompleted] = useState<Set<string>>(new Set())
   const [passedCheckpoints, setPassedCheckpoints] = useState<Set<string>>(new Set())
 
@@ -243,10 +240,6 @@ export default function LearnScreen() {
           <p className="text-sm font-semibold text-slate-400">
             Beginner · Book 1
           </p>
-        </div>
-        <div className="flex gap-2">
-          <FlameBadge value={streak} />
-          <LevelBadge level={levelForXp(xp)} />
         </div>
       </div>
 
