@@ -3,12 +3,14 @@ import type { SrsCard } from '../db/db'
 import { db } from '../db/db'
 import SpeakerButton from '../components/SpeakerButton'
 import StrokeOrderView from '../components/StrokeOrderView'
+import WritingExercise from '../components/exercises/WritingExercise'
 import { XIcon } from '../components/Icons'
 
 export default function VocabScreen() {
   const [words, setWords] = useState<SrsCard[]>([])
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<SrsCard | null>(null)
+  const [practiceChar, setPracticeChar] = useState<string | null>(null)
 
   useEffect(() => {
     // Use toArray() (no index required) and sort in JS to avoid Dexie
@@ -117,19 +119,57 @@ export default function VocabScreen() {
               {selected.meaning}
             </p>
 
-            <h3 className="mt-6 mb-3 text-sm font-bold uppercase tracking-widest text-slate-400">
-              How to write
-            </h3>
-            <div className="flex flex-wrap justify-center gap-5">
-              {selectedChars.map((char, i) => (
-                <div key={i} className="flex flex-col items-center gap-1">
-                  <span className="hanzi text-2xl font-bold text-slate-500 dark:text-slate-300">
-                    {char}
-                  </span>
-                  <StrokeOrderView char={char} />
+            {practiceChar ? (
+              <div className="mt-6">
+                <button
+                  type="button"
+                  onClick={() => setPracticeChar(null)}
+                  className="mb-3 flex items-center gap-1 text-sm font-bold text-brand-600 dark:text-brand-400"
+                >
+                  ← Back to all characters
+                </button>
+                <WritingExercise
+                  exercise={{
+                    id: `vocab-${practiceChar}`,
+                    type: 'writing',
+                    prompt: '',
+                    hanzi: practiceChar,
+                    pinyin: selected.pinyin,
+                    meaning: selected.meaning,
+                    answer: practiceChar,
+                  }}
+                  onResult={() => setPracticeChar(null)}
+                />
+              </div>
+            ) : (
+              <>
+                <h3 className="mt-6 mb-3 text-sm font-bold uppercase tracking-widest text-slate-400">
+                  How to write
+                </h3>
+                <p className="mb-3 text-xs text-slate-400">
+                  Tap a character to practice writing it.
+                </p>
+                <div className="flex flex-wrap justify-center gap-5">
+                  {selectedChars.map((char, i) => (
+                    <div key={i} className="flex flex-col items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setPracticeChar(char)}
+                        className="flex flex-col items-center gap-0.5 transition active:scale-95"
+                      >
+                        <span className="hanzi text-2xl font-bold text-slate-500 transition dark:text-slate-300">
+                          {char}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-brand-500">
+                          ✏️ Write
+                        </span>
+                      </button>
+                      <StrokeOrderView char={char} />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </>
+            )}
           </div>
         </div>
       )}
