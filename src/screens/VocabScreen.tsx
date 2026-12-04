@@ -155,14 +155,9 @@ export default function VocabScreen() {
                       <button
                         type="button"
                         onClick={() => setPracticeChar(char)}
-                        className="flex flex-col items-center gap-0.5 transition active:scale-95"
+                        className="hanzi text-2xl font-bold text-slate-500 transition active:scale-95 dark:text-slate-300"
                       >
-                        <span className="hanzi text-2xl font-bold text-slate-500 transition dark:text-slate-300">
-                          {char}
-                        </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-brand-500">
-                          ✏️ Write
-                        </span>
+                        {char}
                       </button>
                       <StrokeOrderView char={char} />
                     </div>
