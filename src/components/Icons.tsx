@@ -52,14 +52,6 @@ export function UserIcon(props: IconProps) {
   )
 }
 
-export function FlameIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={props.className}>
-      <path d="M12 22c4.4 0 7-2.8 7-6.4 0-3.4-2.2-5.6-3.4-7.6-.5-.9-1.6-1-2.1 0-.4.8-.6 1.6-1.2 2.4-.3-1.2-1.2-2.4-2.6-3.2-.8-.5-1.8.1-1.6 1 .3 1.4.7 2.7.7 4 0 .9-.4 1.4-1 1.4-.9 0-1.4-.9-1.9-1.6-.5-.7-1.6-.7-2 .1C5.8 13.6 5 15 5 16.6 5 19.8 7.6 22 12 22Z" />
-    </svg>
-  )
-}
-
 export function SpeakerIcon(props: IconProps) {
   return (
     <svg {...base(props)}>

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { findLesson } from '../lib/course'
-import { useStore, XP_PER_ANSWER } from '../store/useStore'
 import { db } from '../db/db'
 import { addVocabToSrs } from '../lib/srs'
 import { playComplete, playCorrect, playWrong } from '../lib/sounds'
@@ -14,7 +13,7 @@ import SpeakExercise from '../components/exercises/SpeakExercise'
 import Mascot from '../components/Mascot'
 import { Button } from '../components/Button'
 import SpeakerButton from '../components/SpeakerButton'
-import { CheckIcon, FlameIcon, XIcon } from '../components/Icons'
+import { CheckIcon, XIcon } from '../components/Icons'
 
 const SELF_TYPES: Exercise['type'][] = ['writing', 'speak']
 
@@ -41,15 +40,11 @@ export default function LessonScreen() {
   const navigate = useNavigate()
   const flat = findLesson(lessonId)
 
-  const { addXp, markLessonComplete, streak } = useStore()
-
   const [introIdx, setIntroIdx] = useState(0)
   const [queue, setQueue] = useState<Exercise[]>(flat ? flat.lesson.exercises : [])
   const [answer, setAnswer] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<Feedback>('idle')
-  const [mistakes, setMistakes] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [xpEarned, setXpEarned] = useState(0)
   const [doneCount, setDoneCount] = useState(0)
   const [failedIds, setFailedIds] = useState<Set<string>>(new Set())
   const [praise, setPraise] = useState('Nice!')
@@ -81,13 +76,10 @@ export default function LessonScreen() {
       setFeedback('correct')
       setPraise(PRAISES[Math.floor(Math.random() * PRAISES.length)])
       playCorrect()
-      addXp(XP_PER_ANSWER)
-      setXpEarned((x) => x + XP_PER_ANSWER)
       setDoneCount((d) => d + 1)
     } else {
       setFeedback('wrong')
       playWrong()
-      setMistakes((m) => m + 1)
       setFailedIds((prev) => new Set(prev).add(exercise.id))
     }
   }
@@ -118,13 +110,9 @@ export default function LessonScreen() {
   function finish() {
     setFinished(true)
     playComplete()
-    markLessonComplete()
-    const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1
     void db.progress.put({
       lessonId: lesson.id,
       completed: true,
-      stars,
-      xp: xpEarned,
       lastCompletedAt: Date.now(),
     })
     void addVocabToSrs(lesson.vocabulary)
@@ -147,10 +135,6 @@ export default function LessonScreen() {
             className="h-full rounded-full bg-duo transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
-        </div>
-        <div className="flex items-center gap-1 font-extrabold text-orange-500">
-          <FlameIcon className="h-5 w-5" />
-          <span className="text-sm text-slate-600 dark:text-slate-300">{streak}</span>
         </div>
       </div>
 
@@ -277,26 +261,10 @@ export default function LessonScreen() {
       ) : (
         /* Completion screen */
         <div className="flex flex-1 flex-col items-center justify-center gap-5 p-8 text-center">
-          <div className="flex gap-2">
-            {[1, 2, 3].map((n) => (
-              <span
-                key={n}
-                className={`animate-pop text-5xl ${
-                  n <= (mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1)
-                    ? ''
-                    : 'opacity-20 grayscale'
-                }`}
-              >
-                ⭐
-              </span>
-            ))}
-          </div>
+          <div className="text-6xl">🎉</div>
           <h2 className="text-3xl font-extrabold text-slate-800 dark:text-slate-100">
             Lesson complete!
           </h2>
-          <div className="flex items-center gap-3 text-lg font-bold text-slate-600 dark:text-slate-300">
-            <span className="text-orange-500">+{xpEarned} XP</span>
-          </div>
           <Button color="duo" fullWidth onClick={() => navigate('/')}>
             Continue
           </Button>

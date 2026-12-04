@@ -2,14 +2,13 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { course } from '../content/course'
 import { generateCheckpoint } from '../lib/checkpoint'
-import { useStore, XP_PER_ANSWER } from '../store/useStore'
 import { db } from '../db/db'
 import { flagWordsForReview } from '../lib/srs'
 import { playComplete, playCorrect, playWrong } from '../lib/sounds'
 import type { Exercise, Feedback, VocabItem } from '../types'
 import McqExercise from '../components/exercises/McqExercise'
 import { Button } from '../components/Button'
-import { CheckIcon, FlameIcon, TrophyIcon, XIcon } from '../components/Icons'
+import { CheckIcon, TrophyIcon, XIcon } from '../components/Icons'
 
 const PASS_RATE = 0.8
 
@@ -27,7 +26,6 @@ function findVocab(exercise: Exercise, vocab: VocabItem[]): VocabItem | undefine
 export default function CheckpointScreen() {
   const { unitId = '' } = useParams()
   const navigate = useNavigate()
-  const { addXp, streak } = useStore()
 
   const unit = course.units.find((u) => u.id === unitId)
   const vocab = useMemo(() => unit?.lessons.flatMap((l) => l.vocabulary) ?? [], [unit])
@@ -66,7 +64,6 @@ export default function CheckpointScreen() {
       setFeedback('correct')
       playCorrect()
       setCorrectCount((c) => c + 1)
-      addXp(XP_PER_ANSWER)
     } else {
       setFeedback('wrong')
       playWrong()
@@ -126,10 +123,6 @@ export default function CheckpointScreen() {
             className="h-full rounded-full bg-duo transition-all duration-500"
             style={{ width: `${progress}%` }}
           />
-        </div>
-        <div className="flex items-center gap-1 font-extrabold text-orange-500">
-          <FlameIcon className="h-5 w-5" />
-          <span className="text-sm text-slate-600 dark:text-slate-300">{streak}</span>
         </div>
       </div>
 
