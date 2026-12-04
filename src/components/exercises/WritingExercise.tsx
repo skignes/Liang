@@ -6,36 +6,13 @@ import { Button } from '../Button'
 import SpeakerButton from '../SpeakerButton'
 
 const SIZE = 1024
-const TOL = 120
+const TOL = 260
 
 function dist(a: number[], b: number[]): number {
   return Math.hypot(a[0] - b[0], a[1] - b[1])
 }
 
-function distToSegment(p: number[], a: number[], b: number[]): number {
-  const dx = b[0] - a[0]
-  const dy = b[1] - a[1]
-  const len2 = dx * dx + dy * dy
-  if (len2 === 0) return Math.hypot(p[0] - a[0], p[1] - a[1])
-  let t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2
-  t = Math.max(0, Math.min(1, t))
-  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
-}
-
-function distToPolyline(p: number[], poly: number[][]): number {
-  let min = Infinity
-  for (let i = 0; i < poly.length - 1; i++) {
-    min = Math.min(min, distToSegment(p, poly[i], poly[i + 1]))
-  }
-  return min
-}
-
-function samplePolyline(poly: number[][], t: number): number[] {
-  const idx = Math.min(poly.length - 1, Math.floor(t * (poly.length - 1)))
-  return poly[idx]
-}
-
-/** Check the user's stroke follows the expected stroke (endpoints + shape). */
+/** Lenient check: the stroke just needs to start and end near the correct stroke. */
 function matches(user: number[][], median: number[][]): boolean {
   if (user.length < 2 || median.length < 2) return false
   const us = user[0]
@@ -44,12 +21,7 @@ function matches(user: number[][], median: number[][]): boolean {
   const me = median[median.length - 1]
   const forward = dist(us, ms) < TOL && dist(ue, me) < TOL
   const backward = dist(us, me) < TOL && dist(ue, ms) < TOL
-  if (!forward && !backward) return false
-  for (const t of [0.25, 0.5, 0.75]) {
-    const p = samplePolyline(user, t)
-    if (distToPolyline(p, median) > 170) return false
-  }
-  return true
+  return forward || backward
 }
 
 interface Props {
@@ -106,15 +78,24 @@ export default function WritingExercise({ exercise, onResult }: Props) {
     return undefined
   }, [])
 
-  const toData = (e: React.PointerEvent): number[] => {
+  const getTransform = () => {
     const rect = canvasRef.current!.getBoundingClientRect()
-    const scale = SIZE / rect.width
-    return [(e.clientX - rect.left) * scale, (e.clientY - rect.top) * scale]
+    // SVG uses preserveAspectRatio="xMidYMid meet", so scale to fit and center.
+    const scale = Math.min(rect.width, rect.height) / SIZE
+    const offsetX = (rect.width - SIZE * scale) / 2
+    const offsetY = (rect.height - SIZE * scale) / 2
+    return { rect, scale, offsetX, offsetY }
+  }
+  const toData = (e: React.PointerEvent): number[] => {
+    const { rect, scale, offsetX, offsetY } = getTransform()
+    return [
+      (e.clientX - rect.left - offsetX) / scale,
+      (e.clientY - rect.top - offsetY) / scale,
+    ]
   }
   const toCanvas = (p: number[]): number[] => {
-    const rect = canvasRef.current!.getBoundingClientRect()
-    const scale = rect.width / SIZE
-    return [p[0] * scale, p[1] * scale]
+    const { scale, offsetX, offsetY } = getTransform()
+    return [offsetX + p[0] * scale, offsetY + p[1] * scale]
   }
 
   const clearCanvas = () => {
