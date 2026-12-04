@@ -74,7 +74,7 @@ export default function WritingExercise({ exercise, onResult }: Props) {
   const demoRunning = demoIndex >= 0
 
   useEffect(() => {
-    if (exercise.pinyin) speak(exercise.pinyin)
+    speak(character)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise.id])
 
@@ -181,14 +181,24 @@ export default function WritingExercise({ exercise, onResult }: Props) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex items-center justify-center gap-2 text-center">
-        <span className="text-sm font-bold uppercase tracking-widest text-slate-400">
-          Write {character} · {Math.min(current + 1, medians.length)}/{medians.length}
-        </span>
-        <SpeakerButton text={exercise.pinyin ?? character} size="sm" />
-        {exercise.meaning && (
-          <span className="text-sm font-semibold text-slate-400">· {exercise.meaning}</span>
-        )}
+      <div className="flex flex-col gap-1">
+        <div className="text-center text-sm font-bold uppercase tracking-widest text-slate-400">
+          Write · Stroke {Math.min(current + 1, medians.length)}/{medians.length}
+        </div>
+        <div className="flex items-center justify-center gap-3 text-center">
+          <span className="hanzi text-3xl font-extrabold text-slate-800 dark:text-slate-100">
+            {character}
+          </span>
+          <span className="text-2xl font-semibold text-slate-500 dark:text-slate-300">
+            {exercise.pinyin}
+          </span>
+          <SpeakerButton text={character} size="sm" />
+          {exercise.meaning && (
+            <span className="text-sm font-semibold text-slate-400">
+              ({exercise.meaning})
+            </span>
+          )}
+        </div>
       </div>
 
       <div
