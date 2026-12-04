@@ -36,16 +36,15 @@ function samplePolyline(poly: number[][], t: number): number[] {
   return poly[idx]
 }
 
-/** Check endpoints plus a few intermediate points (lenient). */
+/** Check the stroke follows the correct direction (start near start, end near end) plus intermediate points. */
 function matches(user: number[][], median: number[][]): boolean {
   if (user.length < 2 || median.length < 2) return false
   const us = user[0]
   const ue = user[user.length - 1]
   const ms = median[0]
   const me = median[median.length - 1]
-  const forward = dist(us, ms) < TOL && dist(ue, me) < TOL
-  const backward = dist(us, me) < TOL && dist(ue, ms) < TOL
-  if (!forward && !backward) return false
+  // Must start at the stroke's start and end at its end — no reverse direction.
+  if (!(dist(us, ms) < TOL && dist(ue, me) < TOL)) return false
   for (const t of [0.25, 0.5, 0.75]) {
     const p = samplePolyline(user, t)
     if (distToPolyline(p, median) > MID_TOL) return false
