@@ -24,6 +24,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # This is a SHA-256 repository; a shallow fetch-by-SHA fails on GitHub,
+          # so do a full clone instead.
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
