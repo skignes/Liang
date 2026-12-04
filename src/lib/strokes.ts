@@ -42,6 +42,14 @@ const DATA: Record<string, StrokeData> = {
   跟: gen,
 }
 
-export function getStrokeMedians(char: string): number[][][] | null {
-  return DATA[char]?.medians ?? null
+export interface CharacterStrokes {
+  /** Filled outline path for each stroke (in order). */
+  strokes: string[]
+  /** Center line of each stroke (in order), as polylines. */
+  medians: number[][][]
+}
+
+export function getStrokeData(char: string): CharacterStrokes | null {
+  const d = DATA[char]
+  return d ? { strokes: d.strokes, medians: d.medians } : null
 }
