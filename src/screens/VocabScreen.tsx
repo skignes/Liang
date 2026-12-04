@@ -96,7 +96,10 @@ export default function VocabScreen() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
-              <h2 className="hanzi text-6xl font-extrabold leading-tight text-slate-800 dark:text-slate-100">
+              <h2
+                className="hanzi cursor-pointer text-6xl font-extrabold leading-tight text-slate-800 transition active:scale-95 dark:text-slate-100"
+                onClick={() => setPracticeChar(selected.hanzi[0])}
+              >
                 {selected.hanzi}
               </h2>
               <button
