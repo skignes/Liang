@@ -113,8 +113,7 @@ export default function SettingsScreen() {
       )}
 
       <div className="mt-8 text-center text-xs leading-relaxed text-slate-400">
-        <p>Short-term Spoken Chinese · Book 1</p>
-        <p>100% free &amp; offline · Stroke data by hanzi-writer</p>
+        <p>© 2026 Skignes. All rights reserved.</p>
       </div>
     </div>
   )
