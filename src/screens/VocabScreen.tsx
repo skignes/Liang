@@ -85,8 +85,14 @@ export default function VocabScreen() {
 
       {/* Word detail modal */}
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-6 dark:bg-slate-800">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="max-h-[85vh] w-full max-w-sm overflow-y-auto rounded-3xl bg-white p-6 dark:bg-slate-800"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start justify-between">
               <h2 className="hanzi text-6xl font-extrabold leading-tight text-slate-800 dark:text-slate-100">
                 {selected.hanzi}
