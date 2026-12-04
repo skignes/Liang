@@ -4,26 +4,30 @@ import { useStore } from './store/useStore'
 import BottomNav from './components/BottomNav'
 import LearnScreen from './screens/LearnScreen'
 import LessonScreen from './screens/LessonScreen'
+import CheckpointScreen from './screens/CheckpointScreen'
 import ReviewScreen from './screens/ReviewScreen'
 import VocabScreen from './screens/VocabScreen'
 import ProfileScreen from './screens/ProfileScreen'
 
 function Shell() {
   const location = useLocation()
-  const isLesson = location.pathname.startsWith('/lesson/')
+  const isFullscreen =
+    location.pathname.startsWith('/lesson/') ||
+    location.pathname.startsWith('/checkpoint/')
   return (
     <div className="mx-auto flex min-h-[100dvh] w-full max-w-md flex-col">
-      <main className={`flex-1 ${isLesson ? '' : 'pb-24'}`}>
+      <main className={`flex-1 ${isFullscreen ? '' : 'pb-24'}`}>
         <Routes>
           <Route path="/" element={<LearnScreen />} />
           <Route path="/lesson/:lessonId" element={<LessonScreen />} />
+          <Route path="/checkpoint/:unitId" element={<CheckpointScreen />} />
           <Route path="/review" element={<ReviewScreen />} />
           <Route path="/vocab" element={<VocabScreen />} />
           <Route path="/profile" element={<ProfileScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {!isLesson && <BottomNav />}
+      {!isFullscreen && <BottomNav />}
     </div>
   )
 }

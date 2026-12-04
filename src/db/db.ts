@@ -21,15 +21,24 @@ export interface SrsCard {
   introducedAt: number
 }
 
+export interface CheckpointRecord {
+  unitId: string
+  passed: boolean
+  passedAt: number
+  bestScore: number
+}
+
 class AppDB extends Dexie {
   progress!: Table<ProgressRecord, string>
   srs!: Table<SrsCard, string>
+  checkpoints!: Table<CheckpointRecord, string>
 
   constructor() {
     super('liang')
-    this.version(1).stores({
+    this.version(2).stores({
       progress: 'lessonId',
       srs: 'id, due',
+      checkpoints: 'unitId',
     })
   }
 }

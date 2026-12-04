@@ -56,3 +56,16 @@ export async function addVocabToSrs(items: VocabItem[]): Promise<void> {
 export async function dueCards(limit = 20): Promise<SrsCard[]> {
   return db.srs.where('due').belowOrEqual(Date.now()).limit(limit).toArray()
 }
+
+/** Mark words as due now so they appear in Review (used for checkpoint misses). */
+export async function flagWordsForReview(ids: string[]): Promise<void> {
+  if (ids.length === 0) return
+  const cards = await db.srs.bulkGet(ids)
+  const updates = cards.filter((c): c is SrsCard => Boolean(c)).map((c) => ({
+    ...c,
+    due: Date.now(),
+    interval: 0,
+    reps: 0,
+  }))
+  if (updates.length) await db.srs.bulkPut(updates)
+}
