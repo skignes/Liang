@@ -62,6 +62,7 @@ export default function WritingExercise({ exercise, onResult }: Props) {
   const data = getStrokeData(character)
   const medians = data?.medians ?? []
   const strokes = data?.strokes ?? []
+  const transform = data?.transform ?? ''
 
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -208,23 +209,25 @@ export default function WritingExercise({ exercise, onResult }: Props) {
         }`}
       >
         <svg viewBox="0 0 1024 1024" className="absolute inset-0 h-full w-full">
-          {strokes.map((pathD, i) => {
-            const isDone = demoRunning ? i <= demoIndex : i < current
-            const isCurrent = !demoRunning && i === current
-            const fill = isDone
-              ? 'text-brand-600'
-              : isCurrent
-                ? 'text-brand-400'
-                : 'text-slate-200 dark:text-slate-600'
-            return (
-              <path
-                key={i}
-                d={pathD}
-                className={`transition-colors duration-200 ${fill}`}
-                fill="currentColor"
-              />
-            )
-          })}
+          <g transform={transform}>
+            {strokes.map((pathD, i) => {
+              const isDone = demoRunning ? i <= demoIndex : i < current
+              const isCurrent = !demoRunning && i === current
+              const fill = isDone
+                ? 'text-brand-600'
+                : isCurrent
+                  ? 'text-brand-400'
+                  : 'text-slate-200 dark:text-slate-600'
+              return (
+                <path
+                  key={i}
+                  d={pathD}
+                  className={`transition-colors duration-200 ${fill}`}
+                  fill="currentColor"
+                />
+              )
+            })}
+          </g>
           {!demoRunning &&
             medians.map((median, i) => {
               const p = median[0]

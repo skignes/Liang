@@ -28,6 +28,14 @@ function answerDisplay(exercise: Exercise): string {
   return exercise.answer
 }
 
+function hanziSize(hanzi: string): string {
+  const len = hanzi.length
+  if (len >= 4) return 'text-5xl'
+  if (len === 3) return 'text-6xl'
+  if (len === 2) return 'text-7xl'
+  return 'text-8xl'
+}
+
 export default function LessonScreen() {
   const { lessonId = '' } = useParams()
   const navigate = useNavigate()
@@ -160,7 +168,9 @@ export default function LessonScreen() {
             </div>
 
             <div className="flex w-full flex-col items-center gap-3 rounded-3xl bg-white p-8 shadow-lg dark:bg-slate-800">
-              <div className="hanzi text-8xl font-extrabold text-slate-800 dark:text-slate-100">
+              <div
+                className={`hanzi ${hanziSize(lesson.vocabulary[introIdx].hanzi)} font-extrabold text-slate-800 dark:text-slate-100`}
+              >
                 {lesson.vocabulary[introIdx].hanzi}
               </div>
               <div className="text-2xl font-semibold text-slate-500 dark:text-slate-300">
