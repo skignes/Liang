@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { getStrokeMedians } from '../lib/strokes'
+import { getStrokeData } from '../lib/strokes'
 import { Button } from './Button'
 
 export default function StrokeOrderView({ char }: { char: string }) {
-  const medians = getStrokeMedians(char)
+  const data = getStrokeData(char)
   const [demo, setDemo] = useState(-1)
   const demoRunning = demo >= 0
 
@@ -22,31 +22,25 @@ export default function StrokeOrderView({ char }: { char: string }) {
     }, 280)
   }
 
-  if (medians.length === 0) {
-    return <div className="text-sm text-slate-400">No stroke data</div>
-  }
+  if (!data) return <div className="text-sm text-slate-400">No stroke data</div>
+  const { strokes, medians, transform } = data
 
   return (
     <div className="flex flex-col items-center gap-1.5">
       <svg viewBox="0 0 1024 1024" className="h-24 w-24">
-        {medians.map((median, i) => {
-          const d = median
-            .map((p, j) => `${j === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`)
-            .join(' ')
-          const revealed = demoRunning ? i <= demo : true
-          return (
-            <path
-              key={i}
-              d={d}
-              fill="none"
-              stroke={revealed ? '#7c3aed' : '#e2e8f0'}
-              strokeWidth={28}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="transition-colors duration-200"
-            />
-          )
-        })}
+        <g transform={transform}>
+          {strokes.map((d, i) => {
+            const revealed = demoRunning ? i <= demo : true
+            return (
+              <path
+                key={i}
+                d={d}
+                fill={revealed ? '#7c3aed' : '#e2e8f0'}
+                className="transition-colors duration-200"
+              />
+            )
+          })}
+        </g>
         {!demoRunning &&
           medians.map((median, i) => {
             const p = median[0]
